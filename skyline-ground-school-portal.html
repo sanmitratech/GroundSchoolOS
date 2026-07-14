@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Waypoint — Ground School Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#F4F6F9;
+    --panel-solid:#FFFFFF;
+    --panel-alt:#F1F4F8;
+    --accent-amber:#B9791F;
+    --accent-amber-bg:#FCF0DC;
+    --accent-teal:#1E7A72;
+    --accent-teal-bg:#E1F3F1;
+    --accent-navy:#16324F;
+    --text-primary:#1A2433;
+    --text-muted:#64748B;
+    --border:#E2E6EC;
+    --danger:#C94C42;
+    --danger-bg:#FBE7E5;
+    --success:#1F9254;
+    --success-bg:#E4F5EA;
+    --warn:#B9791F;
+    --warn-bg:#FCF0DC;
+    --shadow:0 1px 2px rgba(16,24,40,0.05), 0 1px 6px rgba(16,24,40,0.04);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;}
+  html,body{
+    background:var(--bg-deep);
+    color:var(--text-primary);
+    font-family:'IBM Plex Sans',sans-serif;
+    height:100%;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .display{font-family:'Space Grotesk',sans-serif;}
+  ::selection{background:var(--accent-amber);color:#fff;}
+
+  #app{display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:13px 24px;border-bottom:1px solid var(--border);
+    background:var(--panel-solid);
+    flex-shrink:0;
+  }
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand-mark{
+    width:32px;height:32px;border-radius:8px;
+    background:linear-gradient(135deg,var(--accent-navy),#2C4A6E);
+    display:flex;align-items:center;justify-content:center;
+    font-size:16px;box-shadow:var(--shadow);
+  }
+  .brand-name{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:17px;letter-spacing:0.2px;color:var(--accent-navy);}
+  .brand-sub{font-size:10.5px;color:var(--text-muted);letter-spacing:1.5px;text-transform:uppercase;margin-top:1px;}
+
+  .topbar-right{display:flex;align-items:center;gap:14px;}
+  .school-tag{
+    font-size:11px;color:var(--text-muted);border:1px solid var(--border);
+    padding:5px 10px;border-radius:20px;font-family:'IBM Plex Mono',monospace;background:var(--panel-alt);
+  }
+  .role-picker{position:relative;}
+  .role-picker select{
+    appearance:none;background:var(--panel-solid);color:var(--text-primary);
+    border:1px solid var(--border);border-radius:8px;padding:8px 32px 8px 12px;
+    font-family:'IBM Plex Mono',monospace;font-size:12px;cursor:pointer;box-shadow:var(--shadow);
+  }
+  .role-picker::after{
+    content:"▾";position:absolute;right:11px;top:50%;transform:translateY(-50%);
+    color:var(--accent-amber);pointer-events:none;font-size:10px;
+  }
+
+  .body-row{display:flex;flex:1;min-height:0;}
+
+  .sidebar{
+    width:206px;flex-shrink:0;border-right:1px solid var(--border);
+    padding:16px 10px;display:flex;flex-direction:column;gap:2px;
+    background:var(--panel-alt);overflow-y:auto;
+  }
+  .side-label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1.5px;padding:10px 10px 6px;}
+  .side-item{
+    display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;
+    color:var(--text-muted);font-size:13.5px;cursor:pointer;border:1px solid transparent;
+    transition:background .12s ease, color .12s ease;
+  }
+  .side-item:hover{background:#E8ECF2;color:var(--text-primary);}
+  .side-item.active{background:var(--panel-solid);color:var(--accent-navy);border-color:var(--border);box-shadow:var(--shadow);font-weight:600;}
+  .side-icon{width:16px;text-align:center;font-size:13px;color:var(--accent-amber);}
+
+  .side-foot{margin-top:auto;padding:10px;font-size:10.5px;color:var(--text-muted);border-top:1px solid var(--border);padding-top:12px;}
+
+  .main{flex:1;overflow-y:auto;padding:26px 32px 60px;}
+  .view-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px;flex-wrap:wrap;gap:10px;}
+  .view-title{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:23px;color:var(--accent-navy);}
+  .view-desc{color:var(--text-muted);font-size:13px;margin-top:4px;max-width:540px;}
+
+  .btn{
+    background:var(--accent-navy);color:#fff;border:none;border-radius:8px;
+    padding:9px 16px;font-family:'IBM Plex Sans',sans-serif;font-weight:600;font-size:13px;
+    cursor:pointer;box-shadow:var(--shadow);
+  }
+  .btn:hover{background:#1E3E60;}
+  .btn.ghost{background:var(--panel-solid);border:1px solid var(--border);color:var(--accent-navy);box-shadow:none;}
+  .btn.ghost:hover{background:var(--panel-alt);}
+  .btn.small{padding:6px 11px;font-size:12px;}
+  .btn:disabled{background:var(--panel-alt);color:var(--text-muted);cursor:default;box-shadow:none;}
+
+  .grid{display:grid;gap:16px;}
+  .grid-4{grid-template-columns:repeat(4,1fr);}
+  .grid-3{grid-template-columns:repeat(3,1fr);}
+  .grid-2{grid-template-columns:2fr 1fr;}
+  @media (max-width:1050px){.grid-4{grid-template-columns:repeat(2,1fr);} .grid-2{grid-template-columns:1fr;}}
+
+  .card{
+    background:var(--panel-solid);border:1px solid var(--border);border-radius:12px;padding:18px;box-shadow:var(--shadow);
+  }
+  .stat-label{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;}
+  .stat-value{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;margin-top:6px;color:var(--accent-navy);}
+  .stat-note{font-size:11.5px;color:var(--accent-teal);margin-top:4px;}
+  .stat-note.warn{color:var(--warn);}
+  .stat-note.danger{color:var(--danger);}
+  .stat-note.teal{color:var(--accent-teal);}
+
+  .section-title{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:15px;margin:26px 0 12px;display:flex;align-items:center;gap:8px;color:var(--accent-navy);}
+  .section-title .tag{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-muted);background:var(--panel-alt);padding:3px 8px;border-radius:5px;font-weight:400;}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;background:var(--panel-solid);border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:var(--shadow);}
+  th{text-align:left;color:var(--text-muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.6px;padding:10px;border-bottom:1px solid var(--border);background:var(--panel-alt);}
+  td{padding:10px;border-bottom:1px solid var(--border);vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:#FAFBFC;}
+
+  .badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10.5px;font-weight:600;font-family:'IBM Plex Mono',monospace;letter-spacing:.3px;}
+  .badge.success{background:var(--success-bg);color:var(--success);}
+  .badge.warn{background:var(--warn-bg);color:var(--warn);}
+  .badge.danger{background:var(--danger-bg);color:var(--danger);}
+  .badge.muted{background:var(--panel-alt);color:var(--text-muted);}
+  .badge.teal{background:var(--accent-teal-bg);color:var(--accent-teal);}
+
+  .strip{
+    display:flex;align-items:center;background:var(--panel-alt);border:1px solid var(--border);
+    border-radius:8px;padding:9px 12px;gap:0;position:relative;overflow:hidden;
+  }
+  .strip-name{width:150px;flex-shrink:0;font-size:13px;font-weight:600;}
+  .strip-route{flex:1;display:flex;align-items:center;position:relative;padding:0 6px;}
+  .strip-route::before{
+    content:"";position:absolute;left:6px;right:6px;top:50%;height:1px;
+    background:repeating-linear-gradient(90deg,#C7CEDA 0 6px, transparent 6px 11px);
+  }
+  .wp{
+    position:relative;z-index:1;width:9px;height:9px;border-radius:50%;background:#C7CEDA;
+    border:2px solid var(--panel-alt);flex-shrink:0;
+  }
+  .wp.done{background:var(--success);}
+  .wp-wrap{display:flex;flex-direction:column;align-items:center;flex:1;gap:5px;}
+  .wp-label{font-size:8.5px;color:var(--text-muted);font-family:'IBM Plex Mono',monospace;letter-spacing:0.3px;white-space:nowrap;}
+  .plane{position:absolute;top:-10px;transform:translateX(-50%);font-size:13px;color:var(--accent-navy);}
+  .strip-status{width:150px;text-align:right;flex-shrink:0;}
+
+  .lead-col{display:flex;flex-direction:column;gap:10px;min-width:0;}
+  .kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+  .kanban-head{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:10px;display:flex;justify-content:space-between;font-weight:600;}
+  .lead-card{background:var(--panel-solid);border:1px solid var(--border);border-radius:9px;padding:10px 12px;margin-bottom:9px;box-shadow:var(--shadow);}
+  .lead-name{font-weight:600;font-size:13px;}
+  .lead-meta{font-size:11px;color:var(--text-muted);margin-top:3px;}
+  .lead-move{margin-top:8px;background:none;border:1px solid var(--border);color:var(--accent-navy);border-radius:6px;padding:5px 8px;font-size:10.5px;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;font-weight:600;}
+  .lead-move:hover{background:var(--panel-alt);}
+
+  .fee-bar-track{height:6px;border-radius:4px;background:var(--panel-alt);width:100%;overflow:hidden;}
+  .fee-bar-fill{height:100%;background:var(--accent-teal);transition:width .3s ease;}
+
+  .att-cell{
+    width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;
+    font-size:11px;cursor:pointer;border:1px solid var(--border);margin:auto;font-weight:700;
+  }
+  .att-cell.present{background:var(--success-bg);color:var(--success);}
+  .att-cell.absent{background:var(--danger-bg);color:var(--danger);}
+  .att-cell.off{background:var(--panel-alt);color:var(--text-muted);}
+  .att-cell.future{background:transparent;color:var(--text-muted);border-style:dashed;cursor:default;}
+
+  .empty{color:var(--text-muted);font-size:13px;padding:30px;text-align:center;border:1px dashed var(--border);border-radius:10px;}
+
+  .toast{
+    position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+    background:var(--accent-navy);border:1px solid var(--accent-navy);color:#fff;
+    padding:10px 18px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s ease, transform .25s ease;
+    z-index:60;box-shadow:0 6px 20px rgba(22,50,79,0.25);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px);}
+
+  .subject-chip{display:inline-flex;align-items:center;gap:5px;background:var(--panel-solid);border:1px solid var(--border);border-radius:7px;padding:5px 9px;font-size:11.5px;margin:3px 4px 3px 0;}
+  .dot{width:6px;height:6px;border-radius:50%;}
+  .dot.cleared{background:var(--success);}
+  .dot.studying{background:var(--warn);}
+  .dot.pending{background:#C7CEDA;}
+  .dot.failed{background:var(--danger);}
+
+  .rbac-table td, .rbac-table th{text-align:center;}
+  .rbac-table td:first-child, .rbac-table th:first-child{text-align:left;}
+  .check{color:var(--success);font-size:15px;}
+  .cross{color:#C7CEDA;}
+
+  .partner-card{background:var(--panel-solid);border:1px solid var(--border);border-radius:10px;padding:14px;box-shadow:var(--shadow);}
+  .partner-name{font-weight:600;font-size:14px;color:var(--accent-navy);}
+  .partner-loc{font-size:11.5px;color:var(--text-muted);margin-top:2px;}
+
+  /* ---- Modal ---- */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(22,32,45,0.45);display:flex;align-items:center;justify-content:center;
+    z-index:100;
+  }
+  .modal-overlay.hidden{display:none;}
+  .modal{background:var(--panel-solid);border-radius:14px;width:380px;max-width:92vw;padding:22px;box-shadow:0 20px 50px rgba(16,24,40,0.25);}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+  .modal-head span:first-child{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;color:var(--accent-navy);}
+  .modal-close{cursor:pointer;color:var(--text-muted);font-size:14px;}
+  .field{margin-bottom:12px;}
+  .field label{display:block;font-size:11.5px;color:var(--text-muted);margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;}
+  .field input, .field select{
+    width:100%;padding:9px 10px;border-radius:7px;border:1px solid var(--border);
+    font-family:'IBM Plex Sans',sans-serif;font-size:13px;background:var(--panel-alt);color:var(--text-primary);
+  }
+  .modal-actions{display:flex;gap:8px;margin-top:18px;justify-content:flex-end;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">🧭</div>
+      <div>
+        <div class="brand-name">Waypoint</div>
+        <div class="brand-sub">Ground School Portal</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="school-tag">SKYLINE AVIATION GROUND SCHOOL · PUNE</div>
+      <div class="role-picker">
+        <select id="roleSelect" onchange="setRole(this.value)">
+          <option value="owner">Viewing as: Owner / Director</option>
+          <option value="instructor">Viewing as: Instructor</option>
+          <option value="frontdesk">Viewing as: Front Office</option>
+          <option value="student">Viewing as: Student</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="body-row">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main" id="main"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<div class="modal-overlay hidden" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-head"><span id="modalTitle"></span><span class="modal-close" onclick="closeModal()">✕</span></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+/* ================= DATA ================= */
+const SUBJECTS = ["Air Regulations","Air Navigation","Meteorology","Technical General","Technical Specific","RTR"];
+
+const NAV_ITEMS = {
+  dashboard:   {label:"Dashboard",   icon:"◈"},
+  crm:         {label:"Admissions CRM", icon:"◎"},
+  students:    {label:"Students & Pathway", icon:"◉"},
+  attendance:  {label:"Attendance",  icon:"▦"},
+  exams:       {label:"Exams",       icon:"✎"},
+  fees:        {label:"Fees",        icon:"₹"},
+  placement:   {label:"Placement Network", icon:"➤"},
+  users:       {label:"Staff & Access", icon:"⚿"},
+  mypathway:   {label:"My Pathway",  icon:"◉"},
+  myattendance:{label:"My Attendance", icon:"▦"},
+  myexams:     {label:"My Exams",    icon:"✎"},
+  myfees:      {label:"My Fees",     icon:"₹"},
+};
+
+const ROLE_NAV = {
+  owner:      ["dashboard","crm","students","attendance","exams","fees","placement","users"],
+  instructor: ["dashboard","students","attendance","exams"],
+  frontdesk:  ["dashboard","crm","attendance","fees"],
+  student:    ["mypathway","myattendance","myexams","myfees"],
+};
+
+const ROLE_LABEL = {owner:"Owner / Director", instructor:"Instructor", frontdesk:"Front Office", student:"Student"};
+
+function makeSubjectStatus(pattern){
+  const obj = {};
+  SUBJECTS.forEach((s,i)=>{ obj[s] = pattern[i] || {status:"pending",attempts:0,score:null}; });
+  return obj;
+}
+
+let STUDENTS = [
+  {id:"S1", name:"Arjun Deshmukh", phone:"98220 11234", batch:"Batch A · Mon/Wed/Fri", joined:"2026-01-12", attendance:92, feeTotal:230000, feePaid:230000, feeDue:0, feeDueDate:null, stage:"placed", placedWith:"Skyward Flight Academy, Baramati",
+    subjects: makeSubjectStatus([{status:"cleared",attempts:1,score:81},{status:"cleared",attempts:1,score:76},{status:"cleared",attempts:2,score:72},{status:"cleared",attempts:1,score:88},{status:"cleared",attempts:1,score:79},{status:"cleared",attempts:1,score:84}])},
+  {id:"S2", name:"Neha Kulkarni", phone:"90210 44521", batch:"Batch A · Mon/Wed/Fri", joined:"2026-01-12", attendance:88, feeTotal:230000, feePaid:230000, feeDue:0, feeDueDate:null, stage:"flight_ready",
+    subjects: makeSubjectStatus([{status:"cleared",attempts:1,score:79},{status:"cleared",attempts:2,score:71},{status:"cleared",attempts:1,score:80},{status:"cleared",attempts:1,score:83},{status:"cleared",attempts:1,score:77},{status:"cleared",attempts:1,score:90}])},
+  {id:"S3", name:"Rohan Patil", phone:"99870 33110", batch:"Batch B · Tue/Thu/Sat", joined:"2026-02-02", attendance:74, feeTotal:230000, feePaid:150000, feeDue:80000, feeDueDate:"2026-07-25",
+    stage:"ground_cleared", subjects: makeSubjectStatus([{status:"cleared",attempts:1,score:75},{status:"cleared",attempts:2,score:70},{status:"cleared",attempts:1,score:73},{status:"cleared",attempts:1,score:78},{status:"cleared",attempts:1,score:81},{status:"cleared",attempts:1,score:85}])},
+  {id:"S4", name:"Sanika Joshi", phone:"98811 22990", batch:"Batch B · Tue/Thu/Sat", joined:"2026-02-02", attendance:95, feeTotal:230000, feePaid:230000, feeDue:0, feeDueDate:null,
+    stage:"in_progress", subjects: makeSubjectStatus([{status:"cleared",attempts:1,score:84},{status:"studying",attempts:1,score:58},{status:"cleared",attempts:1,score:74},{status:"pending",attempts:0,score:null},{status:"pending",attempts:0,score:null},{status:"pending",attempts:0,score:null}])},
+  {id:"S5", name:"Om Bhosale", phone:"93701 87654", batch:"Batch A · Mon/Wed/Fri", joined:"2026-03-10", attendance:66, feeTotal:230000, feePaid:100000, feeDue:130000, feeDueDate:"2026-07-18",
+    stage:"in_progress", subjects: makeSubjectStatus([{status:"failed",attempts:2,score:63},{status:"studying",attempts:0,score:null},{status:"pending",attempts:0,score:null},{status:"pending",attempts:0,score:null},{status:"pending",attempts:0,score:null},{status:"pending",attempts:0,score:null}])},
+  {id:"S6", name:"Ishita Rao", phone:"90049 55321", batch:"Batch C · Weekend", joined:"2026-03-22", attendance:89, feeTotal:230000, feePaid:230000, feeDue:0, feeDueDate:null,
+    stage:"in_progress", subjects: makeSubjectStatus([{status:"cleared",attempts:1,score:80},{status:"cleared",attempts:1,score:77},{status:"studying",attempts:1,score:61},{status:"pending",attempts:0,score:null},{status:"pending",attempts:0,score:null},{status:"pending",attempts:0,score:null}])},
+  {id:"S7", name:"Kabir Shaikh", phone:"98501 09887", batch:"Batch C · Weekend", joined:"2026-04-05", attendance:80, feeTotal:230000, feePaid:80000, feeDue:150000, feeDueDate:"2026-07-20",
+    stage:"in_progress", subjects: makeSubjectStatus([{status:"studying",attempts:0,score:null},{status:"pending",attempts:0,score:null},{status:"pending",attempts:0,score:null},{status:"pending",attempts:0,score:null},{status:"pending",attempts:0,score:null},{status:"pending",attempts:0,score:null}])},
+  {id:"S8", name:"Priya Nair", phone:"97640 22187", batch:"Batch B · Tue/Thu/Sat", joined:"2026-04-05", attendance:97, feeTotal:230000, feePaid:230000, feeDue:0, feeDueDate:null,
+    stage:"in_progress", subjects: makeSubjectStatus([{status:"cleared",attempts:1,score:86},{status:"studying",attempts:0,score:null},{status:"pending",attempts:0,score:null},{status:"pending",attempts:0,score:null},{status:"pending",attempts:0,score:null},{status:"pending",attempts:0,score:null}])},
+];
+
+let LEADS = [
+  {id:"L1", name:"Devansh Chavan", phone:"9021144556", source:"Instagram", stage:"new", note:"Asked about batch timings"},
+  {id:"L2", name:"Alia Sheikh", phone:"9876512340", source:"Referral · Arjun D.", stage:"trial", note:"Attended demo class 12 Jul"},
+  {id:"L3", name:"Yash Pawar", phone:"7020098123", source:"Google", stage:"contacted", note:"Sent fee structure, follow up Thu"},
+  {id:"L4", name:"Meher Kapoor", phone:"9822076541", source:"Walk-in", stage:"contacted", note:"Comparing with 2 other schools"},
+  {id:"L5", name:"Advait Rane", phone:"9673321098", source:"Referral · Neha K.", stage:"trial", note:"Parent meeting scheduled"},
+  {id:"L6", name:"Sara D'Souza", phone:"9988112233", source:"Instagram", stage:"new", note:"DMed about fees"},
+  {id:"L7", name:"Tanish Oak", phone:"9822456781", source:"Walk-in", stage:"lost", note:"Chose another Pune institute"},
+];
+
+const PARTNERS = [
+  {name:"Skyward Flight Academy", loc:"Baramati, Maharashtra", focus:"CPL · SEP, 200hrs", placed:6},
+  {name:"Aerowing FTO", loc:"Amravati, Maharashtra", focus:"CPL + Multi-Engine", placed:3},
+  {name:"Coastal Wings Academy", loc:"Diu / Gujarat coast", focus:"CPL · Fast-track", placed:2},
+  {name:"Falcon Aero (EU pathway)", loc:"Romania, EASA route", focus:"Frozen ATPL abroad", placed:1},
+];
+
+let STAFF = [
+  {name:"Vikram Deshpande", role:"Owner / Director", email:"vikram@skylineaviation.in"},
+  {name:"Capt. Meghana Joshi", role:"Instructor", email:"meghana@skylineaviation.in"},
+  {name:"Rutuja Sawant", role:"Front Office", email:"rutuja@skylineaviation.in"},
+];
+
+const STAGE_LABEL = {enrolled:"Enrolled", in_progress:"In Ground Training", ground_cleared:"Ground Cleared", flight_ready:"Flight-Training Ready", placed:"Placed with FTO"};
+const STAGE_ORDER = ["enrolled","in_progress","ground_cleared","flight_ready","placed"];
+
+let ROLE = "owner";
+let VIEW = "dashboard";
+const STUDENT_SELF_ID = "S4";
+let SID_COUNTER = 9;
+
+/* ================= HELPERS ================= */
+function inr(n){ return "₹" + Math.round(n).toLocaleString("en-IN"); }
+function toast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg; t.classList.add("show");
+  clearTimeout(window.__t); window.__t=setTimeout(()=>t.classList.remove("show"),2200);
+}
+function subjectsClearedCount(s){ return SUBJECTS.filter(sub=>s.subjects[sub].status==="cleared").length; }
+
+/* ================= MODAL ================= */
+function openModal(title, bodyHtml){
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalBody").innerHTML = bodyHtml;
+  document.getElementById("modalOverlay").classList.remove("hidden");
+}
+function closeModal(){ document.getElementById("modalOverlay").classList.add("hidden"); }
+
+function studentOptions(){
+  return STUDENTS.map(s=>`<option value="${s.id}">${s.name}</option>`).join("");
+}
+function subjectOptions(){
+  return SUBJECTS.map(s=>`<option value="${s}">${s}</option>`).join("");
+}
+function partnerOptions(){
+  return PARTNERS.map(p=>`<option value="${p.name}">${p.name}</option>`).join("");
+}
+
+/* ---- Add Lead ---- */
+function openAddLead(){
+  openModal("Add New Lead", `
+    <div class="field"><label>Name</label><input id="mLeadName" placeholder="Student / parent name"></div>
+    <div class="field"><label>Phone</label><input id="mLeadPhone" placeholder="98xxxxxxxx"></div>
+    <div class="field"><label>Source</label>
+      <select id="mLeadSource"><option>Instagram</option><option>Google</option><option>Walk-in</option><option>Referral</option></select>
+    </div>
+    <div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="submitAddLead()">Add Lead</button></div>
+  `);
+}
+function submitAddLead(){
+  const name = document.getElementById("mLeadName").value.trim();
+  const phone = document.getElementById("mLeadPhone").value.trim();
+  const source = document.getElementById("mLeadSource").value;
+  if(!name){ toast("Enter a name first"); return; }
+  LEADS.unshift({id:"L"+Date.now(), name, phone: phone||"—", source, stage:"new", note:"Added just now"});
+  closeModal(); render(); toast(name+" added to Admissions CRM");
+}
+
+/* ---- Advance lead stage ---- */
+function advanceLead(leadId){
+  const order = ["new","contacted","trial","enrolled"];
+  const lead = LEADS.find(l=>l.id===leadId);
+  const idx = order.indexOf(lead.stage);
+  if(idx>=order.length-1) return;
+  lead.stage = order[idx+1];
+  if(lead.stage==="enrolled"){
+    const newId = "S"+(SID_COUNTER++);
+    STUDENTS.push({
+      id:newId, name:lead.name, phone:lead.phone, batch:"Batch C · Weekend", joined:"2026-07-13",
+      attendance:100, feeTotal:230000, feePaid:0, feeDue:230000, feeDueDate:"2026-08-01",
+      stage:"in_progress", subjects: makeSubjectStatus([])
+    });
+    LEADS = LEADS.filter(l=>l.id!==leadId);
+    toast(lead.name+" enrolled — student record created automatically");
+  } else {
+    toast(lead.name+" moved to "+lead.stage);
+  }
+  render();
+}
+
+/* ---- Enter Score ---- */
+function openEnterScore(){
+  openModal("Enter Mock Test Score", `
+    <div class="field"><label>Student</label><select id="mScoreStudent">${studentOptions()}</select></div>
+    <div class="field"><label>Subject</label><select id="mScoreSubject">${subjectOptions()}</select></div>
+    <div class="field"><label>Score (%)</label><input id="mScoreVal" type="number" min="0" max="100" placeholder="e.g. 78"></div>
+    <div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="submitScore()">Save Score</button></div>
+  `);
+}
+function submitScore(){
+  const sid = document.getElementById("mScoreStudent").value;
+  const subj = document.getElementById("mScoreSubject").value;
+  const val = parseInt(document.getElementById("mScoreVal").value);
+  if(isNaN(val)){ toast("Enter a score first"); return; }
+  const s = STUDENTS.find(x=>x.id===sid);
+  const rec = s.subjects[subj];
+  rec.attempts += 1; rec.score = val; rec.status = val>=70 ? "cleared" : "failed";
+  if(SUBJECTS.every(sub=>s.subjects[sub].status==="cleared") && s.stage==="in_progress"){
+    s.stage = "ground_cleared";
+    toast(s.name+" has cleared all subjects — now Ground Cleared!");
+  } else {
+    toast(subj+" score saved for "+s.name);
+  }
+  closeModal(); render();
+}
+
+/* ---- Record Payment ---- */
+function openRecordPayment(){
+  openModal("Record Fee Payment", `
+    <div class="field"><label>Student</label><select id="mPayStudent">${studentOptions()}</select></div>
+    <div class="field"><label>Amount Received (₹)</label><input id="mPayAmt" type="number" min="0" placeholder="e.g. 50000"></div>
+    <div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="submitPayment()">Record Payment</button></div>
+  `);
+}
+function submitPayment(){
+  const sid = document.getElementById("mPayStudent").value;
+  const amt = parseInt(document.getElementById("mPayAmt").value);
+  if(isNaN(amt) || amt<=0){ toast("Enter a valid amount"); return; }
+  const s = STUDENTS.find(x=>x.id===sid);
+  s.feePaid += amt; s.feeDue = Math.max(0, s.feeDue-amt);
+  if(s.feeDue===0) s.feeDueDate = null;
+  closeModal(); render(); toast(inr(amt)+" recorded for "+s.name);
+}
+
+/* ---- Send Referral ---- */
+function openSendReferral(studentId){
+  const s = STUDENTS.find(x=>x.id===studentId);
+  openModal("Refer to Partner FTO", `
+    <div class="field"><label>Student</label><input value="${s.name}" disabled></div>
+    <div class="field"><label>Partner Flight Training Organisation</label><select id="mRefPartner">${partnerOptions()}</select></div>
+    <div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="submitReferral('${studentId}')">Send Referral</button></div>
+  `);
+}
+function submitReferral(studentId){
+  const partner = document.getElementById("mRefPartner").value;
+  const s = STUDENTS.find(x=>x.id===studentId);
+  s.referredTo = partner;
+  if(s.stage==="ground_cleared") s.stage = "flight_ready";
+  closeModal(); render(); toast("Referral sent for "+s.name+" to "+partner);
+}
+
+/* ---- Invite Staff ---- */
+function openInviteStaff(){
+  openModal("Invite Staff Member", `
+    <div class="field"><label>Name</label><input id="mStaffName" placeholder="Full name"></div>
+    <div class="field"><label>Email</label><input id="mStaffEmail" placeholder="name@skylineaviation.in"></div>
+    <div class="field"><label>Role</label><select id="mStaffRole"><option>Instructor</option><option>Front Office</option></select></div>
+    <div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="submitInvite()">Send Invite</button></div>
+  `);
+}
+function submitInvite(){
+  const name = document.getElementById("mStaffName").value.trim();
+  const email = document.getElementById("mStaffEmail").value.trim();
+  const role = document.getElementById("mStaffRole").value;
+  if(!name){ toast("Enter a name first"); return; }
+  STAFF.push({name, role, email: email||"—"});
+  closeModal(); render(); toast("Invite sent to "+name);
+}
+
+/* ---- Attendance marking ---- */
+function markAttendance(studentId, present){
+  const s = STUDENTS.find(x=>x.id===studentId);
+  s.todayMark = present ? "present" : "absent";
+  s.attendance = present ? Math.min(100, s.attendance+1) : Math.max(0, s.attendance-2);
+  render();
+  toast(s.name+" marked "+(present?"present":"absent")+" for today");
+}
+
+/* ================= NAV / SHELL ================= */
+function setRole(r){
+  ROLE = r; VIEW = ROLE_NAV[r][0];
+  document.getElementById("roleSelect").value = r;
+  render();
+}
+function setView(v){ VIEW = v; render(); }
+
+function renderSidebar(){
+  const items = ROLE_NAV[ROLE];
+  const groupLabel = ROLE==="student" ? "MY ACCOUNT" : "OPERATIONS";
+  let html = `<div class="side-label">${groupLabel}</div>`;
+  items.forEach(key=>{
+    const it = NAV_ITEMS[key];
+    html += `<div class="side-item ${VIEW===key?'active':''}" onclick="setView('${key}')">
+      <span class="side-icon">${it.icon}</span><span>${it.label}</span>
+    </div>`;
+  });
+  html += `<div class="side-foot">Role: <b style="color:var(--text-primary)">${ROLE_LABEL[ROLE]}</b><br>Access is scoped to this role's modules only.</div>`;
+  document.getElementById("sidebar").innerHTML = html;
+}
+
+function render(){
+  renderSidebar();
+  const fn = VIEWS[VIEW] || VIEWS.dashboard;
+  document.getElementById("main").innerHTML = fn();
+}
+
+/* ================= VIEW: DASHBOARD ================= */
+function dashboardOwner(){
+  const total = STUDENTS.length;
+  const dueTotal = STUDENTS.reduce((a,s)=>a+s.feeDue,0);
+  const readyCount = STUDENTS.filter(s=>s.stage==="flight_ready"||s.stage==="ground_cleared").length;
+  const avgAtt = Math.round(STUDENTS.reduce((a,s)=>a+s.attendance,0)/total);
+  const newLeads = LEADS.filter(l=>l.stage==="new"||l.stage==="contacted"||l.stage==="trial").length;
+
+  return `
+  <div class="view-head">
+    <div><div class="view-title">Owner Dashboard</div><div class="view-desc">Everything happening across Skyline Aviation Ground School, in one screen.</div></div>
+  </div>
+  <div class="grid grid-4">
+    <div class="card"><div class="stat-label">Active Students</div><div class="stat-value">${total}</div><div class="stat-note">Across 3 running batches</div></div>
+    <div class="card"><div class="stat-label">Fees Pending</div><div class="stat-value">${inr(dueTotal)}</div><div class="stat-note danger">${STUDENTS.filter(s=>s.feeDue>0).length} payments due this month</div></div>
+    <div class="card"><div class="stat-label">Ready for Flight Training</div><div class="stat-value">${readyCount}</div><div class="stat-note teal">Eligible for FTO referral</div></div>
+    <div class="card"><div class="stat-label">Open Admission Leads</div><div class="stat-value">${newLeads}</div><div class="stat-note warn">Avg. attendance ${avgAtt}%</div></div>
+  </div>
+
+  <div class="section-title">Pathway Overview <span class="tag">enquiry → placed</span></div>
+  <div class="lead-col">
+    ${STUDENTS.slice(0,6).map(s=>renderStrip(s)).join("")}
+  </div>
+
+  <div class="section-title">Attention Needed</div>
+  <div class="grid grid-3">
+    <div class="card"><div class="stat-label" style="color:var(--danger)">Attendance below 75%</div><div style="margin-top:8px;font-size:13px;">${STUDENTS.filter(s=>s.attendance<75).map(s=>s.name).join(", ")||"None"}</div></div>
+    <div class="card"><div class="stat-label" style="color:var(--warn)">Fee overdue soon</div><div style="margin-top:8px;font-size:13px;">${STUDENTS.filter(s=>s.feeDue>0).map(s=>s.name+" · "+inr(s.feeDue)).join("<br>")||"None"}</div></div>
+    <div class="card"><div class="stat-label" style="color:var(--accent-teal)">Ready to refer to FTO</div><div style="margin-top:8px;font-size:13px;">${STUDENTS.filter(s=>s.stage==="ground_cleared"||s.stage==="flight_ready").map(s=>s.name).join(", ")||"None yet"}</div></div>
+  </div>`;
+}
+
+function dashboardInstructor(){
+  const flagged = STUDENTS.filter(s=>SUBJECTS.some(sub=>s.subjects[sub].status==="failed") || s.attendance<75);
+  return `
+  <div class="view-head"><div><div class="view-title">Instructor Dashboard</div><div class="view-desc">Today's classes and students who need attention.</div></div></div>
+  <div class="grid grid-3">
+    <div class="card"><div class="stat-label">Batches Today</div><div class="stat-value">2</div><div class="stat-note">Batch A · 6:00 PM, Batch C · 9:00 AM</div></div>
+    <div class="card"><div class="stat-label">Students Flagged</div><div class="stat-value">${flagged.length}</div><div class="stat-note danger">Low attendance or subject fail</div></div>
+    <div class="card"><div class="stat-label">Pending Score Entry</div><div class="stat-value">3</div><div class="stat-note warn">Mock tests from this week</div></div>
+  </div>
+  <div class="section-title">Students Needing Attention</div>
+  <table><thead><tr><th>Student</th><th>Batch</th><th>Issue</th><th>Attendance</th></tr></thead><tbody>
+  ${flagged.map(s=>`<tr><td>${s.name}</td><td>${s.batch}</td><td>${s.attendance<75?'<span class="badge danger">Low attendance</span>':'<span class="badge warn">Subject fail</span>'}</td><td>${s.attendance}%</td></tr>`).join("")}
+  </tbody></table>`;
+}
+
+function dashboardFrontdesk(){
+  const dueSoon = STUDENTS.filter(s=>s.feeDue>0);
+  return `
+  <div class="view-head"><div><div class="view-title">Front Office Dashboard</div><div class="view-desc">Admissions pipeline and fee collections for today.</div></div></div>
+  <div class="grid grid-3">
+    <div class="card"><div class="stat-label">Leads to Follow Up</div><div class="stat-value">${LEADS.filter(l=>l.stage!=="enrolled"&&l.stage!=="lost").length}</div></div>
+    <div class="card"><div class="stat-label">Trials This Week</div><div class="stat-value">${LEADS.filter(l=>l.stage==="trial").length}</div></div>
+    <div class="card"><div class="stat-label">Fees Pending</div><div class="stat-value">${inr(dueSoon.reduce((a,s)=>a+s.feeDue,0))}</div></div>
+  </div>
+  <div class="section-title">Collections Due</div>
+  <table><thead><tr><th>Student</th><th>Amount Due</th><th>Due Date</th></tr></thead><tbody>
+  ${dueSoon.map(s=>`<tr><td>${s.name}</td><td>${inr(s.feeDue)}</td><td>${s.feeDueDate}</td></tr>`).join("")||'<tr><td colspan="3" style="color:var(--text-muted);">All caught up</td></tr>'}
+  </tbody></table>`;
+}
+
+function dashboardStudent(){
+  const s = STUDENTS.find(x=>x.id===STUDENT_SELF_ID);
+  return `
+  <div class="view-head"><div><div class="view-title">Welcome, ${s.name.split(" ")[0]}</div><div class="view-desc">Your training status at Skyline Aviation Ground School.</div></div></div>
+  <div class="grid grid-3">
+    <div class="card"><div class="stat-label">Subjects Cleared</div><div class="stat-value">${subjectsClearedCount(s)} / ${SUBJECTS.length}</div></div>
+    <div class="card"><div class="stat-label">Attendance</div><div class="stat-value">${s.attendance}%</div></div>
+    <div class="card"><div class="stat-label">Fee Due</div><div class="stat-value">${inr(s.feeDue)}</div><div class="stat-note ${s.feeDue>0?'warn':'teal'}">${s.feeDue>0?"Due "+s.feeDueDate:"All clear"}</div></div>
+  </div>
+  <div class="section-title">Your Pathway</div>
+  ${renderStrip(s)}`;
+}
+
+/* ================= FLIGHT STRIP (pathway) ================= */
+function renderStrip(s){
+  const order = ["enrolled","in_progress","ground_cleared","flight_ready","placed"];
+  const idx = order.indexOf(s.stage);
+  const wps = [
+    {label:"ENQ", key:"enrolled"},
+    {label:"GRND", key:"in_progress"},
+    {label:"CLR", key:"ground_cleared"},
+    {label:"RDY", key:"flight_ready"},
+    {label:"PLC", key:"placed"},
+  ];
+  let statusBadge = `<span class="badge muted">${STAGE_LABEL[s.stage]}</span>`;
+  if(s.stage==="placed") statusBadge = `<span class="badge success">Placed · ${s.placedWith.split(",")[0]}</span>`;
+  else if(s.stage==="flight_ready") statusBadge = s.referredTo ? `<span class="badge teal">Referred · ${s.referredTo}</span>` : `<span class="badge teal">${STAGE_LABEL[s.stage]}</span>`;
+  else if(s.stage==="ground_cleared") statusBadge = `<span class="badge teal">${STAGE_LABEL[s.stage]}</span>`;
+  else if(s.feeDue>0) statusBadge = `<span class="badge warn">${STAGE_LABEL[s.stage]}</span>`;
+
+  return `<div class="strip">
+    <div class="strip-name">${s.name}</div>
+    <div class="strip-route">
+      ${wps.map((w,i)=>`
+        <div class="wp-wrap">
+          ${i===idx?'<div class="plane">✈</div>':''}
+          <div class="wp ${i<=idx?'done':''}"></div>
+          <div class="wp-label">${w.label}</div>
+        </div>`).join("")}
+    </div>
+    <div class="strip-status">${statusBadge}</div>
+  </div>`;
+}
+
+/* ================= VIEW: CRM ================= */
+function viewCRM(){
+  const stages = ["new","contacted","trial","enrolled"];
+  const stageLabels = {new:"New Enquiry",contacted:"Contacted",trial:"Trial Booked",enrolled:"Enrolled"};
+  return `
+  <div class="view-head">
+    <div><div class="view-title">Admissions CRM</div><div class="view-desc">Every enquiry, tracked from first contact to enrollment — nothing falls through WhatsApp.</div></div>
+    <button class="btn" onclick="openAddLead()">+ Add Lead</button>
+  </div>
+  <div class="kanban">
+    ${stages.map(st=>`
+      <div>
+        <div class="kanban-head"><span>${stageLabels[st]}</span><span class="mono">${LEADS.filter(l=>l.stage===st).length}</span></div>
+        ${LEADS.filter(l=>l.stage===st).map(l=>`
+          <div class="lead-card">
+            <div class="lead-name">${l.name}</div>
+            <div class="lead-meta mono">${l.phone}</div>
+            <div class="lead-meta">${l.source}</div>
+            <div class="lead-meta" style="margin-top:6px;color:var(--text-primary)">${l.note}</div>
+            ${st!=="enrolled" ? `<button class="lead-move" onclick="advanceLead('${l.id}')">Move to ${stageLabels[stages[stages.indexOf(st)+1]]} →</button>` : `<span class="badge success" style="margin-top:8px;display:inline-block;">Student record created</span>`}
+          </div>`).join("") || `<div class="empty" style="padding:16px;">No leads here</div>`}
+      </div>`).join("")}
+  </div>
+  <div class="section-title">Lost / Not Proceeding <span class="tag">for reference</span></div>
+  <table><thead><tr><th>Name</th><th>Phone</th><th>Source</th><th>Reason</th></tr></thead><tbody>
+  ${LEADS.filter(l=>l.stage==="lost").map(l=>`<tr><td>${l.name}</td><td class="mono">${l.phone}</td><td>${l.source}</td><td>${l.note}</td></tr>`).join("")}
+  </tbody></table>`;
+}
+
+/* ================= VIEW: STUDENTS & PATHWAY ================= */
+function viewStudents(){
+  return `
+  <div class="view-head">
+    <div><div class="view-title">Students & Pathway</div><div class="view-desc">Subject-wise DGCA clearance status for every student, and who's ready to move on to flight training.</div></div>
+  </div>
+  <div class="lead-col">
+    ${STUDENTS.map(s=>`
+      <div class="card" style="padding:14px 16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div>
+            <b>${s.name}</b> <span class="mono" style="color:var(--text-muted);font-size:11.5px;">· ${s.batch}</span>
+          </div>
+          <div>${subjectChips(s)}</div>
+        </div>
+        <div style="margin-top:10px;">${renderStrip(s)}</div>
+        ${(s.stage==="ground_cleared") ? `<div style="margin-top:8px;"><button class="btn ghost small" onclick="openSendReferral('${s.id}')">Refer to Partner FTO →</button></div>` : ""}
+        ${(s.stage==="flight_ready" && s.referredTo) ? `<div style="margin-top:8px;"><span class="badge teal">Referred to ${s.referredTo}</span></div>` : ""}
+      </div>`).join("")}
+  </div>`;
+}
+function subjectChips(s){
+  return SUBJECTS.map(sub=>{
+    const st = s.subjects[sub].status;
+    return `<span class="subject-chip"><span class="dot ${st}"></span>${sub.split(" ")[0]==="Air"?sub.split(" ")[1].slice(0,3):sub.slice(0,4)}</span>`;
+  }).join("");
+}
+
+/* ================= VIEW: ATTENDANCE ================= */
+function viewAttendance(self){
+  if(self){
+    const s = STUDENTS.find(x=>x.id===STUDENT_SELF_ID);
+    const days = ["7 Jul","8 Jul","9 Jul","10 Jul","11 Jul","12 Jul","13 Jul"];
+    const pattern = [1,1,0,1,1,1,1];
+    return `
+    <div class="view-head"><div><div class="view-title">My Attendance</div><div class="view-desc">Current standing: <b>${s.attendance}%</b> this term.</div></div></div>
+    <div class="card">
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;">
+        ${days.map((d,i)=>`<div style="text-align:center;"><div style="font-size:11px;color:var(--text-muted);margin-bottom:5px;">${d}</div><div class="att-cell ${pattern[i]?'present':'absent'}" style="margin:0 auto;">${pattern[i]?'P':'A'}</div></div>`).join("")}
+      </div>
+    </div>`;
+  }
+  return `
+  <div class="view-head">
+    <div><div class="view-title">Attendance</div><div class="view-desc">Mark today's attendance per batch. Click P or A to record it.</div></div>
+  </div>
+  <div class="section-title">Batch A · Mon/Wed/Fri <span class="tag">Today, 13 Jul</span></div>
+  <div class="card">
+    ${STUDENTS.filter(s=>s.batch.startsWith("Batch A")).map(s=>`
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);">
+        <div>${s.name} <span class="mono" style="color:var(--text-muted);font-size:11px;">· ${s.attendance}% overall</span> ${s.todayMark?`<span class="badge ${s.todayMark==='present'?'success':'danger'}" style="margin-left:6px;">Marked ${s.todayMark}</span>`:''}</div>
+        <div style="display:flex;gap:8px;">
+          <div class="att-cell ${s.todayMark==='present'?'present':'off'}" onclick="markAttendance('${s.id}',true)">P</div>
+          <div class="att-cell ${s.todayMark==='absent'?'absent':'off'}" onclick="markAttendance('${s.id}',false)">A</div>
+        </div>
+      </div>`).join("")}
+  </div>`;
+}
+
+/* ================= VIEW: EXAMS ================= */
+function viewExams(self){
+  if(self){
+    const s = STUDENTS.find(x=>x.id===STUDENT_SELF_ID);
+    return `
+    <div class="view-head"><div><div class="view-title">My Exams</div><div class="view-desc">Mock test and DGCA subject results, tracked from your offline test sheets.</div></div></div>
+    <table><thead><tr><th>Subject</th><th>Status</th><th>Attempts</th><th>Last Score</th></tr></thead><tbody>
+    ${SUBJECTS.map(sub=>{const d=s.subjects[sub]; return `<tr><td>${sub}</td><td>${statusBadge(d.status)}</td><td>${d.attempts}</td><td>${d.score!==null?d.score+"%":"—"}</td></tr>`;}).join("")}
+    </tbody></table>`;
+  }
+  return `
+  <div class="view-head">
+    <div><div class="view-title">Exams</div><div class="view-desc">Record marks from offline, invigilated mock tests. Test-taking stays exactly as-is — this just replaces the mark register.</div></div>
+    <button class="btn" onclick="openEnterScore()">+ Enter Scores</button>
+  </div>
+  <div class="section-title">Subject-wise Standing, All Students</div>
+  <table><thead><tr><th>Student</th>${SUBJECTS.map(s=>`<th>${s.split(" ")[0]==="Air"?s.split(" ")[1].slice(0,3):s.slice(0,4)}</th>`).join("")}</tr></thead><tbody>
+  ${STUDENTS.map(s=>`<tr><td>${s.name}</td>${SUBJECTS.map(sub=>`<td>${statusBadge(s.subjects[sub].status)}</td>`).join("")}</tr>`).join("")}
+  </tbody></table>`;
+}
+function statusBadge(st){
+  const map = {cleared:'<span class="badge success">Cleared</span>', studying:'<span class="badge warn">Studying</span>', pending:'<span class="badge muted">Pending</span>', failed:'<span class="badge danger">Reattempt</span>'};
+  return map[st];
+}
+
+/* ================= VIEW: FEES ================= */
+function viewFees(self){
+  if(self){
+    const s = STUDENTS.find(x=>x.id===STUDENT_SELF_ID);
+    const pct = Math.round((s.feePaid/s.feeTotal)*100);
+    return `
+    <div class="view-head"><div><div class="view-title">My Fees</div><div class="view-desc">Total course fee: ${inr(s.feeTotal)}</div></div></div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;"><span>Paid: ${inr(s.feePaid)}</span><span>${pct}%</span></div>
+      <div class="fee-bar-track"><div class="fee-bar-fill" style="width:${pct}%;"></div></div>
+      <div style="margin-top:12px;">${s.feeDue>0?`<span class="badge warn">Due ${inr(s.feeDue)} by ${s.feeDueDate}</span>`:`<span class="badge success">Fully Paid</span>`}</div>
+    </div>`;
+  }
+  const totalDue = STUDENTS.reduce((a,s)=>a+s.feeDue,0);
+  const totalCollected = STUDENTS.reduce((a,s)=>a+s.feePaid,0);
+  return `
+  <div class="view-head">
+    <div><div class="view-title">Fees</div><div class="view-desc">Installments, dues, and collection status across all students.</div></div>
+    <button class="btn" onclick="openRecordPayment()">+ Record Payment</button>
+  </div>
+  <div class="grid grid-3">
+    <div class="card"><div class="stat-label">Collected (Term)</div><div class="stat-value">${inr(totalCollected)}</div></div>
+    <div class="card"><div class="stat-label">Pending</div><div class="stat-value">${inr(totalDue)}</div></div>
+    <div class="card"><div class="stat-label">Students with Dues</div><div class="stat-value">${STUDENTS.filter(s=>s.feeDue>0).length}</div></div>
+  </div>
+  <div class="section-title">All Students</div>
+  <table><thead><tr><th>Student</th><th>Total</th><th>Paid</th><th>Due</th><th>Due Date</th><th>Status</th></tr></thead><tbody>
+  ${STUDENTS.map(s=>`<tr><td>${s.name}</td><td>${inr(s.feeTotal)}</td><td>${inr(s.feePaid)}</td><td>${inr(s.feeDue)}</td><td>${s.feeDueDate||"—"}</td><td>${s.feeDue>0?'<span class="badge warn">Pending</span>':'<span class="badge success">Paid</span>'}</td></tr>`).join("")}
+  </tbody></table>`;
+}
+
+/* ================= VIEW: PLACEMENT NETWORK ================= */
+function viewPlacement(){
+  const eligible = STUDENTS.filter(s=>s.stage==="ground_cleared"||(s.stage==="flight_ready"&&!s.referredTo));
+  const referred = STUDENTS.filter(s=>s.stage==="flight_ready"&&s.referredTo);
+  const placed = STUDENTS.filter(s=>s.stage==="placed");
+  return `
+  <div class="view-head">
+    <div><div class="view-title">Placement Network</div><div class="view-desc">Partner flight training organisations your ground-cleared students can be referred to next.</div></div>
+  </div>
+  <div class="section-title">Eligible for Referral Now <span class="tag">${eligible.length} students</span></div>
+  <div class="grid grid-3">
+    ${eligible.map(s=>`<div class="card"><b>${s.name}</b><div class="stat-note teal" style="margin-top:6px;">${STAGE_LABEL[s.stage]}</div><button class="btn ghost small" style="margin-top:12px;width:100%;" onclick="openSendReferral('${s.id}')">Send Referral</button></div>`).join("") || `<div class="empty">No students ready yet</div>`}
+  </div>
+  ${referred.length ? `<div class="section-title">Referral Sent <span class="tag">awaiting FTO response</span></div>
+  <div class="grid grid-3">
+    ${referred.map(s=>`<div class="card"><b>${s.name}</b><div class="stat-note teal" style="margin-top:6px;">Referred to ${s.referredTo}</div></div>`).join("")}
+  </div>`:""}
+  <div class="section-title">Partner Network</div>
+  <div class="grid grid-3">
+    ${PARTNERS.map(p=>`<div class="partner-card"><div class="partner-name">${p.name}</div><div class="partner-loc">${p.loc}</div><div class="stat-note" style="margin-top:8px;">${p.focus}</div><div class="mono" style="margin-top:8px;font-size:11px;color:var(--text-muted);">${p.placed} students placed to date</div></div>`).join("")}
+  </div>
+  <div class="section-title">Placed Students</div>
+  <table><thead><tr><th>Student</th><th>Placed With</th></tr></thead><tbody>
+  ${placed.map(s=>`<tr><td>${s.name}</td><td>${s.placedWith}</td></tr>`).join("")||'<tr><td colspan="2" style="color:var(--text-muted);">None yet this term</td></tr>'}
+  </tbody></table>`;
+}
+
+/* ================= VIEW: STAFF & ACCESS (RBAC) ================= */
+function viewUsers(){
+  const modules = ["Dashboard","Admissions CRM","Students & Pathway","Attendance","Exams","Fees","Placement Network","Staff & Access"];
+  const perms = {
+    "Dashboard":{owner:1,instructor:1,frontdesk:1},
+    "Admissions CRM":{owner:1,instructor:0,frontdesk:1},
+    "Students & Pathway":{owner:1,instructor:1,frontdesk:0},
+    "Attendance":{owner:1,instructor:1,frontdesk:1},
+    "Exams":{owner:1,instructor:1,frontdesk:0},
+    "Fees":{owner:1,instructor:0,frontdesk:1},
+    "Placement Network":{owner:1,instructor:0,frontdesk:0},
+    "Staff & Access":{owner:1,instructor:0,frontdesk:0},
+  };
+  return `
+  <div class="view-head">
+    <div><div class="view-title">Staff & Access</div><div class="view-desc">Each role only sees the modules it needs. Students get a separate self-service login.</div></div>
+    <button class="btn" onclick="openInviteStaff()">+ Invite Staff</button>
+  </div>
+  <div class="section-title">Team</div>
+  <table><thead><tr><th>Name</th><th>Role</th><th>Email</th></tr></thead><tbody>
+  ${STAFF.map(u=>`<tr><td>${u.name}</td><td><span class="badge teal">${u.role}</span></td><td class="mono">${u.email}</td></tr>`).join("")}
+  </tbody></table>
+  <div class="section-title">Access Matrix <span class="tag">by role</span></div>
+  <table class="rbac-table"><thead><tr><th>Module</th><th>Owner</th><th>Instructor</th><th>Front Office</th><th>Student</th></tr></thead><tbody>
+  ${modules.map(m=>`<tr><td>${m}</td><td>${perms[m].owner?'<span class="check">●</span>':'<span class="cross">—</span>'}</td><td>${perms[m].instructor?'<span class="check">●</span>':'<span class="cross">—</span>'}</td><td>${perms[m].frontdesk?'<span class="check">●</span>':'<span class="cross">—</span>'}</td><td><span class="cross">—</span></td></tr>`).join("")}
+  <tr><td>My Pathway / Attendance / Exams / Fees</td><td class="cross">—</td><td class="cross">—</td><td class="cross">—</td><td><span class="check">●</span> (own record only)</td></tr>
+  </tbody></table>`;
+}
+
+/* ================= VIEW MAP ================= */
+const VIEWS = {
+  dashboard: ()=> ROLE==="owner"?dashboardOwner(): ROLE==="instructor"?dashboardInstructor(): ROLE==="frontdesk"?dashboardFrontdesk(): dashboardOwner(),
+  crm: viewCRM,
+  students: viewStudents,
+  attendance: ()=>viewAttendance(false),
+  exams: ()=>viewExams(false),
+  fees: ()=>viewFees(false),
+  placement: viewPlacement,
+  users: viewUsers,
+  mypathway: dashboardStudent,
+  myattendance: ()=>viewAttendance(true),
+  myexams: ()=>viewExams(true),
+  myfees: ()=>viewFees(true),
+};
+
+/* ================= INIT ================= */
+render();
+</script>
+</body>
+</html>
